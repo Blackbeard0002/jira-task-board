@@ -29,8 +29,10 @@ model User {
   refreshTokens RefreshToken[]
   memberships   ProjectMembership[]
 
-  createdAt DateTime @default(now())
-  tasks     Task[]
+  createdAt     DateTime       @default(now())
+  tasks         Task[]
+  comments      Comment[]
+  notifications Notification[]
 }
 
 model RefreshToken {
@@ -122,6 +124,7 @@ model Task {
 
   createdAt DateTime   @default(now())
   auditLogs AuditLog[]
+  comments  Comment[]
 }
 
 model AuditLog {
@@ -129,5 +132,29 @@ model AuditLog {
   action    String
   taskId    String
   task      Task     @relation(fields: [taskId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id      String @id @default(uuid())
+  content String
+
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id      String  @id @default(uuid())
+  message String
+  read    Boolean @default(false)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
   createdAt DateTime @default(now())
 }

@@ -1,6 +1,7 @@
 import prisma from "../prisma";
 import { TaskType } from "@prisma/client";
 import { logAction } from "./auditService";
+import { createNotification } from "./notificationService";
 
 export const createTask = async (
     title: string,
@@ -53,6 +54,10 @@ export const assignTask = async (taskId: string, assigneeId: string) => {
     });
 
     await logAction(taskId, "TASK_ASSIGNED");
+    await createNotification(
+        assigneeId,
+        "You have been assigned a task"
+    );
 
     return task;
 };
