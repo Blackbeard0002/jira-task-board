@@ -2,6 +2,9 @@
 @accessToken = PASTE_TOKEN
 @projectId = PROJECT_ID
 @userId = USER_ID
+@boardId = BOARD_ID
+@columnId = COLUMN_ID
+@taskId = TASK_ID
 
 ### Register
 POST {{baseUrl}}/auth/register
@@ -62,3 +65,49 @@ Content-Type: application/json
 ### Get Boards
 GET {{baseUrl}}/boards/{{projectId}}
 Authorization: Bearer {{accessToken}}
+
+### Create Column
+POST {{baseUrl}}/columns
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Todo",
+  "boardId": "{{boardId}}",
+  "order": 1
+}
+
+### Get Columns
+GET {{baseUrl}}/columns/{{boardId}}
+Authorization: Bearer {{accessToken}}
+
+### Create Task
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Implement API",
+  "description": "Task system",
+  "columnId": "{{columnId}}",
+  "type": "TASK",
+  "priority": 2
+}
+
+### Assign Task
+PATCH {{baseUrl}}/tasks/{{taskId}}/assign
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "assigneeId": "{{userId}}"
+}
+
+### Move Task
+PATCH {{baseUrl}}/tasks/{{taskId}}/move
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "targetColumnId": "{{columnId}}"
+}

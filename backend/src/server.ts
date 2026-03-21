@@ -2,6 +2,9 @@ import express from "express";
 import authRoutes from "./routes/authRoutes";
 import { authenticate } from "./authMiddleware";
 import projectRoutes from "./routes/projectRoutes";
+import columnRoutes from "./routes/columnRoutes";
+import taskRoutes from "./routes/taskRoutes";
+import auditRoutes from "./routes/auditRoutes";
 
 const app = express();
 app.use(express.json());
@@ -21,3 +24,6 @@ app.get("/protected", authenticate, (req, res) => {
     });
 });
 app.use("/projects", projectRoutes);
+app.use("/columns", columnRoutes);
+app.use("/tasks", taskRoutes);
+app.use("/audit", auditRoutes);
