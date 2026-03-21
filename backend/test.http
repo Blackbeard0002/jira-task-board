@@ -1,0 +1,12 @@
+@baseUrl = http://localhost:5000
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@test.com",
+  "password": "123456",
+  "name": "Test User"
+}
+
