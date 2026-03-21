@@ -48,3 +48,17 @@ Content-Type: application/json
 ### Get Members
 GET {{baseUrl}}/projects/{{projectId}}/members
 Authorization: Bearer {{accessToken}}
+
+### Create Board
+POST {{baseUrl}}/boards
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Sprint Board",
+  "projectId": "{{projectId}}"
+}
+
+### Get Boards
+GET {{baseUrl}}/boards/{{projectId}}
+Authorization: Bearer {{accessToken}}
