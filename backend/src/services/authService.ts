@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import prisma from "../prisma";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
 export const registerUser = async (
     name: string,
@@ -59,4 +59,37 @@ export const loginUser = async (email: string, password: string) => {
         }
     });
     return { accessToken, refreshToken, user };
+};
+
+export const refreshAccessToken = async (refreshToken: string) => {
+    const storedToken = await prisma.refreshToken.findUnique({
+        where: { token: refreshToken },
+    });
+
+    if (!storedToken) {
+        throw new Error("Invalid refresh token");
+    }
+
+    const refreshSecret = process.env.JWT_REFRESH_SECRET;
+    const accessSecret = process.env.JWT_SECRET;
+
+    if (!refreshSecret || !accessSecret) {
+        throw new Error("JWT secrets not configured");
+    }
+
+    const decoded = jwt.verify(refreshToken, refreshSecret) as JwtPayload;
+
+    const newAccessToken = jwt.sign(
+        { userId: decoded.userId },
+        accessSecret,
+        { expiresIn: "15m" }
+    );
+
+    return newAccessToken;
+};
+
+export const logoutUser = async (refreshToken: string) => {
+    await prisma.refreshToken.deleteMany({
+        where: { token: refreshToken },
+    });
 };
