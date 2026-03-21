@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:5000
 @accessToken = PASTE_TOKEN
+@projectId = PROJECT_ID
 
 ### Register
 POST {{baseUrl}}/auth/register
@@ -18,4 +19,13 @@ Content-Type: application/json
 {
   "email": "user@test.com",
   "password": "123456"
+}
+
+### Create Project
+POST {{baseUrl}}/projects
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Test Project"
 }

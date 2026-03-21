@@ -27,6 +27,7 @@ model User {
   role      GlobalRole @default(USER)
 
   refreshTokens RefreshToken[]
+  memberships   ProjectMembership[]
 
   createdAt DateTime @default(now())
 }
@@ -38,4 +39,33 @@ model RefreshToken {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
+}
+
+enum ProjectRole {
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+model Project {
+  id       String  @id @default(uuid())
+  name     String
+  archived Boolean @default(false)
+
+  memberships ProjectMembership[]
+
+  createdAt DateTime @default(now())
+}
+
+model ProjectMembership {
+  id String @id @default(uuid())
+
+  userId    String
+  projectId String
+  role      ProjectRole
+
+  user    User    @relation(fields: [userId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@unique([userId, projectId])
 }

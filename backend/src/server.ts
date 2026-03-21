@@ -1,6 +1,7 @@
 import express from "express";
 import authRoutes from "./routes/authRoutes";
 import { authenticate } from "./authMiddleware";
+import projectRoutes from "./routes/projectRoutes";
 
 const app = express();
 app.use(express.json());
@@ -19,3 +20,4 @@ app.get("/protected", authenticate, (req, res) => {
         message: "You accessed a protected route",
     });
 });
+app.use("/projects", projectRoutes);
