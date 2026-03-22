@@ -1,0 +1,28 @@
+/* messy file: started with extra flex notes then duplicated .controlsRow/.dropdown below when styling — still works */
+.controlsRow { 
+    display: flex; 
+    gap: 8px; 
+    flex-wrap: wrap; /* allows wrapping if the screen gets too small */
+  }
+  .dropdown { 
+    flex: 1; 
+    min-width: 0; /* forces the select element to respect the container width */
+    text-overflow: ellipsis; /* adds '...' if the text is still slightly too long */
+    padding: 6px; 
+    font-size: 0.8rem; 
+    border: 1px solid #d1d5db; 
+    border-radius: 3px; 
+    background-color: #f9fafb; 
+    outline: none; 
+  }
+.creatorPanel { background-color: white; padding: 12px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.titleInput { width: 100%; border: 1px solid #d1d5db; border-radius: 3px; padding: 8px; font-size: 0.9rem; outline: none; }
+.titleInput:focus { border-color: #3b82f6; }
+.controlsRow { display: flex; gap: 8px; }
+.dropdown { flex: 1; padding: 6px; font-size: 0.8rem; border: 1px solid #d1d5db; border-radius: 3px; background-color: #f9fafb; outline: none; }
+.actionRow { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.cancelBtn { background: none; border: none; font-size: 0.8rem; color: #6b7280; cursor: pointer; }
+.cancelBtn:hover { color: #1f2937; }
+.saveBtn { background-color: #3b82f6; color: white; border: none; border-radius: 3px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; transition: background-color 0.2s; }
+.saveBtn:hover:not(:disabled) { background-color: #2563eb; }
+.saveBtn:disabled { background-color: #9ca3af; cursor: not-allowed; }
