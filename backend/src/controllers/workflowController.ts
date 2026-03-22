@@ -1,3 +1,4 @@
+// tells frontend which column transitions are legal (matches backend move rules)
 import { Request, Response } from "express";
 import { getWorkflow } from "../services/workflowService";
 

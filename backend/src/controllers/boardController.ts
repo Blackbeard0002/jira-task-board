@@ -1,3 +1,4 @@
+// boards = one kanban per project basically
 import { Request, Response } from "express";
 import { createBoard, getBoards } from "../services/boardService";
 

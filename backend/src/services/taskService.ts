@@ -2,6 +2,8 @@ import prisma from "../prisma";
 import { TaskType, Priority } from "@prisma/client";
 import { logAction } from "./auditService";
 
+// big file: creating tasks, moving between columns with workflow rules, stories, assign, etc
+
 export const createTask = async (
     title: string,
     description: string | undefined,
@@ -12,6 +14,7 @@ export const createTask = async (
     dueDate?: string,
     parentTaskId?: string | null
 ) => {
+    // subtasks link to a STORY only (ta kept asking about this)
     if (parentTaskId) {
         if (type === "STORY") {
             throw new Error("Stories cannot have a parent task");
@@ -29,6 +32,7 @@ export const createTask = async (
 
     let finalColumnId: string | null = columnId;
 
+    // stories dont sit on a column in our model (they float / aggregate child tasks)
     if (type === "STORY") {
         finalColumnId = null;
     }
@@ -39,6 +43,7 @@ export const createTask = async (
             include: { tasks: true },
         });
 
+        // wip = max tasks allowed in that column (jira style)
         if (column?.wipLimit && column.tasks.length >= column.wipLimit) {
             throw new Error("WIP limit reached for this column");
         }
@@ -57,6 +62,7 @@ export const createTask = async (
             parentTaskId: parentTaskId ?? null,
         },
     });
+    // only notify the person who created it (not a broadcast to whole team)
     await prisma.notification.create({
         data: {
             userId: reporterId,
@@ -76,6 +82,7 @@ export const getColumnTasks = async (columnId: string) => {
     });
 };
 
+// sets assignee + writes audit + notifies that one user
 export const assignTask = async (taskId: string, assigneeId: string) => {
     const task = await prisma.task.findUnique({
         where: { id: taskId },
@@ -102,6 +109,7 @@ export const assignTask = async (taskId: string, assigneeId: string) => {
         },
     });
 
+    // cant assign random users outside the project
     if (!membership) {
         throw new Error("Assignee must be a member of the task's project");
     }
@@ -130,6 +138,7 @@ export const assignTask = async (taskId: string, assigneeId: string) => {
     return updatedTask;
 };
 
+// which column names ur allowed to drag to next — stops skipping steps
 const WORKFLOW: Record<string, string[]> = {
     "To Do": ["In Progress"],
     "In Progress": ["Review", "Done"],
@@ -137,6 +146,7 @@ const WORKFLOW: Record<string, string[]> = {
     "Done": [],
 };
 
+// when a child task moves, story status rolls up (rough jira behaviour)
 const updateStoryStatus = async (storyId: string) => {
     const childTasks = await prisma.task.findMany({
         where: { parentTaskId: storyId },
@@ -162,6 +172,7 @@ const updateStoryStatus = async (storyId: string) => {
     });
 };
 
+// drag task to another column but only if workflow allows + wip ok
 export const moveTask = async (taskId: string, targetColumnId: string) => {
     const task = await prisma.task.findUnique({
         where: { id: taskId },
@@ -185,6 +196,7 @@ export const moveTask = async (taskId: string, targetColumnId: string) => {
     const currentStatus = task.column.name;
     const nextStatus = targetColumn.name;
 
+    // compare column *names* bc thats how we encoded status here (bit hacky ngl)
     if (!WORKFLOW[currentStatus]?.includes(nextStatus)) {
         throw new Error(`Invalid transition: ${currentStatus} → ${nextStatus}`);
     }
@@ -221,6 +233,7 @@ export const moveTask = async (taskId: string, targetColumnId: string) => {
         },
     });
 
+    // ping assignee only if there is one
     if (task.assigneeId) {
         await prisma.notification.create({
             data: {
@@ -260,6 +273,7 @@ export const updateTask = async (
             newValue: JSON.stringify(updatedTask)
         },
     });
+    // one row, one user id — assignee if exists else reporter
     await prisma.notification.create({
         data: {
             userId: task.assigneeId || task.reporterId,
@@ -270,6 +284,7 @@ export const updateTask = async (
     return updatedTask;
 };
 
+// not a real delete — we stamp closedAt so lists can filter it out
 export const deleteTask = async (taskId: string) => {
     const task = await prisma.task.findUnique({
         where: { id: taskId },
@@ -302,7 +317,7 @@ export const getBoardTasks = async (boardId: string) => {
                 boardId: boardId,
             },
             closedAt: null,
-            parentTaskId: null,
+            parentTaskId: null, // dont double list subtasks on the main board
             type: {
                 not: "STORY",
             },
@@ -318,6 +333,7 @@ export const getStories = async (projectId: string) => {
     return prisma.task.findMany({
         where: {
             type: "STORY",
+            // only stories that actually have work tied to this project (via a child on a board col)
             childTasks: {
                 some: {
                     column: {
@@ -335,7 +351,7 @@ export const getStories = async (projectId: string) => {
     });
 };
 
-// Get children of a story
+// all tasks that point at this story as parent
 export const getStoryTasks = async (storyId: string) => {
     return prisma.task.findMany({
         where: {

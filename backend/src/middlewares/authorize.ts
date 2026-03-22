@@ -6,6 +6,8 @@ interface AuthUser {
     userId: string;
 }
 
+// factory: returns middleware that checks ur role *inside the project* (admin/member/viewer)
+// kinda annoying but the project id isnt always in the url so we have to hunt for it
 export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -19,7 +21,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
 
             let projectId: string | null = null;
 
-            // 1. Direct projectId (params or body)
+            // project id might be in the path or body already
             if (req.params.projectId && !Array.isArray(req.params.projectId)) {
                 projectId = req.params.projectId;
             }
@@ -28,7 +30,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                 projectId = req.body.projectId;
             }
 
-            // 2. From columnId (body)
+            // eg creating task: body has columnId, column belongs to a board, board has projectId
             if (!projectId && req.body?.columnId) {
                 const column = await prisma.column.findUnique({
                     where: { id: req.body.columnId },
@@ -43,7 +45,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
 
             }
 
-            // 3. From taskId
+            // eg /tasks/:taskId/... — look up task then same chain column→board→project
             if (!projectId && req.params.taskId && !Array.isArray(req.params.taskId)) {
                 const task = await prisma.task.findUnique({
                     where: { id: req.params.taskId },
@@ -51,6 +53,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                 });
 
                 if (!task) {
+                    // fake uuid in url shouldnt say "project not found" imo so 404 here
                     return res.status(404).json({ error: "Task not found" });
                 }
 
@@ -71,7 +74,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                 }
             }
 
-            // 4. From columnId (params)
+            // some routes use /column/:columnId style
             if (!projectId && req.params.columnId && !Array.isArray(req.params.columnId)) {
                 const column = await prisma.column.findUnique({
                     where: { id: req.params.columnId },
@@ -90,7 +93,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                 projectId = board?.projectId ?? null;
             }
 
-            // 5. From boardId
+            // board routes
             if (!projectId && req.params.boardId && !Array.isArray(req.params.boardId)) {
                 const board = await prisma.board.findUnique({
                     where: { id: req.params.boardId },
@@ -100,18 +103,18 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                 projectId = board?.projectId ?? null;
             }
 
-            //If still not found
             if (!projectId) {
                 return res.status(400).json({ error: "Project not found" });
             }
             const dbUser = await prisma.user.findUnique({
                 where: { id: userId },
             });
+            // global admin skips project membership (spec said they manage stuff)
             if (dbUser?.role === "ADMIN") {
                 return next();
             }
 
-            // Check membership
+            // normal users: must actually be on the project + have the right project role
             const membership = await prisma.projectMembership.findUnique({
                 where: {
                     userId_projectId: {
@@ -131,6 +134,7 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
 
             next();
         } catch (error) {
+            // shouldnt happen often but prisma can throw random errors
             console.error("AUTH ERROR:", error);
             res.status(500).json({ error: "Authorization error" });
         }

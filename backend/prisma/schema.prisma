@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// db models for our task board — edit here then `npx prisma migrate dev`
+// (if client feels wrong i regenerate with prisma generate)
 
 generator client {
   provider = "prisma-client-js"
@@ -13,6 +10,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// app-wide role — ADMIN can create projects; everyone else is USER unless seeded
 enum GlobalRole {
   ADMIN
   USER
@@ -51,6 +49,7 @@ enum ProjectRole {
   VIEWER
 }
 
+// top level container — only global admin creates these in our backend
 model Project {
   id       String  @id @default(uuid())
   name     String
@@ -64,6 +63,7 @@ model Project {
   updatedAt   DateTime @updatedAt
 }
 
+// ties User <-> Project with viewer/member/admin (project meaning not global)
 model ProjectMembership {
   id String @id @default(uuid())
 
@@ -77,6 +77,7 @@ model ProjectMembership {
   @@unique([userId, projectId])
 }
 
+// one project can have multiple boards if we want (we mostly use one)
 model Board {
   id   String @id @default(uuid())
   name String
@@ -89,6 +90,7 @@ model Board {
   createdAt DateTime @default(now())
 }
 
+// swimlanes — wipLimit optional for assignment rubric
 model Column {
   id       String @id @default(uuid())
   name     String
@@ -114,6 +116,7 @@ enum TaskType {
   BUG
 }
 
+// STORY can have child TASKs via parentTaskId; stories often have null columnId
 model Task {
   id          String   @id @default(uuid())
   title       String

@@ -1,3 +1,4 @@
+// pulls DATABASE_URL and jwt secrets from .env (i was confused why env was empty before i added this)
 import "dotenv/config";
 import express from "express";
 import authRoutes from "./routes/authRoutes";
@@ -14,7 +15,7 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 app.use(express.json());
-app.use(cookieParser());
+app.use(cookieParser()); // login puts jwt in a cookie so we need this
 
 if (process.env.NODE_ENV !== "test") {
     app.listen(5000, () => {
@@ -22,6 +23,7 @@ if (process.env.NODE_ENV !== "test") {
     });
 }
 
+// rest of the routes — each folder is basically one "feature"
 app.use("/auth", authRoutes);
 app.get("/protected", authenticate, (req, res) => {
     res.json({

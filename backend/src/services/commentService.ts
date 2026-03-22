@@ -1,5 +1,7 @@
 import prisma from "../prisma";
 
+// comments + @mentions — notifies matched user / assignee, not whole project
+
 export const createComment = async (
     taskId: string,
     userId: string,
@@ -13,6 +15,7 @@ export const createComment = async (
             content
         }
     });
+    // super basic @Name parsing — matches word chars only
     const mentions = content.match(/@(\w+)/g);
 
     if (mentions) {
@@ -25,6 +28,7 @@ export const createComment = async (
                 },
             });
 
+            // dont notify yourself if u @ yourself lol
             if (user && user.id != userId) {
                 await prisma.notification.create({
                     data: {
@@ -40,6 +44,7 @@ export const createComment = async (
         where: { id: taskId },
     });
 
+    // ping whoever owns the task (if any)
     if (task?.assigneeId) {
         await prisma.notification.create({
             data: {
@@ -59,6 +64,7 @@ export const createComment = async (
     return comment;
 };
 
+// thread under one task, oldest at top feels natural for chat
 export const getTaskComments = async (taskId: string) => {
 
     return prisma.comment.findMany({
@@ -84,6 +90,7 @@ export const updateComment = async (
 
     if (!comment) throw new Error("Comment not found");
 
+    // only author can edit (not mod/admin shortcut in v1)
     if (comment.userId !== userId) {
         throw new Error("Unauthorized");
     }
@@ -113,6 +120,7 @@ export const deleteComment = async (
 
     if (!comment) throw new Error("Comment not found");
 
+    // same rule as update
     if (comment.userId !== userId) {
         throw new Error("Unauthorized");
     }

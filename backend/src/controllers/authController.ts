@@ -1,3 +1,4 @@
+// handles /auth/* — mostly just calls service + sets status codes
 import { Request, Response } from "express";
 import {
     registerUser,
@@ -16,6 +17,7 @@ export const register = async (req: Request, res: Response) => {
     try {
         const { email, password, name } = req.body;
 
+        // service hashes password + always makes USER role
         const user = await registerUser(name, password, email);
 
         res.status(201).json({
@@ -33,6 +35,7 @@ export const login = async (req: Request, res: Response) => {
 
         const { accessToken, refreshToken } = await loginUser(email, password);
 
+        // frontend cant read this in js (httpOnly) which is good for xss i think
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
             secure: false,
@@ -58,6 +61,7 @@ export const refreshToken = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid refresh token" });
         }
 
+        // checks db row exists then signs fresh jwt
         const accessToken = await refreshAccessToken(refreshToken);
 
         res.json({ accessToken });
@@ -74,7 +78,7 @@ export const logout = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid refresh token" });
         }
 
-        await logoutUser(refreshToken);
+        await logoutUser(refreshToken); // removes refresh row so old token useless
 
         res.json({
             message: "Logged out successfully",
@@ -92,6 +96,7 @@ export const me = async (req: Request, res: Response) => {
     try {
         const user = req.user as AuthUser;
 
+        // fresh row from db (role / avatar etc)
         const currentUser = await getCurrentUser(user.userId);
 
         res.json(currentUser);

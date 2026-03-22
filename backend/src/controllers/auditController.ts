@@ -1,3 +1,4 @@
+// super thin — just returns audit rows sorted newest first
 import { Request, Response } from "express";
 import { getTaskHistory } from "../services/auditService";
 

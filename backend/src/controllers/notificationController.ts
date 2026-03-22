@@ -1,3 +1,4 @@
+// inbox for logged in user only
 import { Request, Response } from "express";
 import {
     getUserNotifications,
@@ -43,6 +44,7 @@ export const markRead = async (req: Request, res: Response) => {
         res.json(notification);
     } catch (error: unknown) {
         const msg = getErrorMessage(error);
+        // split status codes so client can show proper message
         if (msg === "Notification not found") {
             return res.status(404).json({ error: msg });
         }

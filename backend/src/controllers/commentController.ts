@@ -1,3 +1,4 @@
+// comments thread on a task — update/delete checks author in service layer
 import { Request, Response } from "express";
 import { createComment, getTaskComments, deleteComment, updateComment } from "../services/commentService";
 
@@ -29,6 +30,7 @@ export const create = async (req: Request, res: Response) => {
     }
 };
 
+// GET /comments/task/:taskId
 export const list = async (req: Request, res: Response) => {
     const taskId = req.params.taskId;
 
@@ -40,10 +42,6 @@ export const list = async (req: Request, res: Response) => {
 
     res.json(comments);
 };
-
-interface AuthUser {
-    userId: string;
-}
 
 export const update = async (req: Request, res: Response) => {
     try {

@@ -1,3 +1,4 @@
+// happy path flows: board, tasks, stories, audit/notifs (uses supertest agent for cookies)
 import request from "supertest";
 import app from "../src/server";
 import prisma from "../src/prisma";

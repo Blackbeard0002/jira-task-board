@@ -1,3 +1,4 @@
+// main task crud + assign/move; GET /tasks/column/:id lists tasks in one column
 import express from "express";
 import { create, list, assign, move, update, remove, getBoardTasksController } from "../controllers/taskController";
 import { authenticate } from "../middlewares/authMiddleware";
@@ -13,7 +14,7 @@ router.patch("/:taskId/assign", authenticate, requireProjectRole(["ADMIN", "MEMB
 
 router.put("/:taskId/move", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), move);
 router.put("/:taskId", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), update);
-router.delete("/:taskId", authenticate, requireProjectRole(["ADMIN"]), remove);
+router.delete("/:taskId", authenticate, requireProjectRole(["ADMIN"]), remove); // only admin can hard delete-ish
 router.get("/:boardId/tasks", authenticate, requireProjectRole(["ADMIN", "MEMBER", "VIEWER"]), getBoardTasksController);
 
 export default router;

@@ -1,3 +1,4 @@
+// extra tests for wip, 401/403, bad ids, notification privacy, etc
 import request from "supertest";
 import { randomUUID } from "crypto";
 import app from "../src/server";

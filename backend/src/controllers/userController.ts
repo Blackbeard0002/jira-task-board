@@ -1,8 +1,10 @@
+// avatar is just a url string for now (frontend would upload somewhere else maybe)
 import { Request, Response } from "express";
 import prisma from "../prisma";
 
 export const updateAvatar = async (req: Request, res: Response) => {
     try {
+        // req.user exists after authenticate middleware (typed weird so i cast)
         const user = (req as any).user;
         const { avatar } = req.body;
 

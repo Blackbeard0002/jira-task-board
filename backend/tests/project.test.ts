@@ -1,3 +1,4 @@
+// global admin vs normal user rules for POST /projects
 import request from "supertest";
 import app from "../src/server";
 import {

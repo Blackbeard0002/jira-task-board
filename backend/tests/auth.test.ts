@@ -1,3 +1,4 @@
+// quick smoke tests for register + login
 import request from "supertest";
 import app from "../src/server";
 

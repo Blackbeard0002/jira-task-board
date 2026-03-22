@@ -1,3 +1,4 @@
+// comments on tasks — viewers can read? we only have list with auth, edit needs member+
 import express from "express";
 import { create, list, update, remove } from "../controllers/commentController";
 import { authenticate } from "../middlewares/authMiddleware";

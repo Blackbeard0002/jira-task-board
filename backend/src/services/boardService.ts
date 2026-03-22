@@ -1,5 +1,7 @@
 import prisma from "../prisma";
 
+// when u make a board we also spawn default kanban columns (todo / in progress / etc)
+
 export const createBoard = async (name: string, projectId: string) => {
     const board = await prisma.board.create({
         data: {
@@ -15,6 +17,7 @@ export const createBoard = async (name: string, projectId: string) => {
         { name: "Done", order: 4 },
     ];
 
+    // loop instead of nested create[] bc i learnt prisma relations that way first
     for (const col of defaultColumns) {
         await prisma.column.create({
             data: {

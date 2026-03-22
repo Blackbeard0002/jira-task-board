@@ -1,3 +1,4 @@
+// task routes — a lot of validation actually lives in taskService + authorize middleware
 import { Request, Response } from "express";
 import prisma from "../prisma";
 import {
@@ -22,6 +23,7 @@ function getErrorMessage(error: unknown): string {
     return "Unknown error";
 }
 
+// body must include columnId even for stories (we still validate in service)
 export const create = async (req: Request, res: Response) => {
     try {
         const { title, description, columnId, type, priority, dueDate, parentTaskId } =
@@ -52,6 +54,7 @@ export const create = async (req: Request, res: Response) => {
     }
 };
 
+// all open tasks in one swimlane
 export const list = async (req: Request, res: Response) => {
     const columnId = req.params.columnId;
 
@@ -64,6 +67,7 @@ export const list = async (req: Request, res: Response) => {
     res.json(tasks);
 };
 
+// give task to someone (they must already be in the project)
 export const assign = async (req: Request, res: Response) => {
     try {
         const taskId = req.params.taskId;
@@ -86,6 +90,7 @@ export const assign = async (req: Request, res: Response) => {
     }
 };
 
+// drag n drop column change — blocked for stories here before service even runs
 export const move = async (req: Request, res: Response) => {
     const taskId = req.params.taskId;
 
@@ -107,13 +112,14 @@ export const move = async (req: Request, res: Response) => {
         return res.status(404).json({ error: "Task not found" });
     }
 
+    // stories move when subtasks change, not by dragging (per assignment)
     if (existingTask.type === "STORY") {
         return res.status(400).json({
             error: "Stories cannot be moved",
         });
     }
 
-    const task = await moveTask(taskId, targetColumnId);
+    const task = await moveTask(taskId, targetColumnId); // can throw if bad workflow / wip
 
     res.json(task);
 };
@@ -140,6 +146,7 @@ export const update = async (req: Request, res: Response) => {
     }
 };
 
+// soft delete style (we set closedAt not actually delete row)
 export const remove = async (req: Request, res: Response) => {
     try {
         const taskId = req.params.taskId;
@@ -156,6 +163,7 @@ export const remove = async (req: Request, res: Response) => {
     }
 };
 
+// board view: tasks on the board but not nested under stories in this response
 export const getBoardTasksController = async (req: Request, res: Response) => {
     try {
         const boardId = req.params.boardId;
@@ -174,6 +182,7 @@ export const getBoardTasksController = async (req: Request, res: Response) => {
     }
 };
 
+// epic / story list scoped to project (see service — needs child tasks linked)
 export const getStoriesController = async (req: Request, res: Response) => {
     try {
         const projectId = req.params.projectId;
@@ -192,6 +201,7 @@ export const getStoriesController = async (req: Request, res: Response) => {
     }
 };
 
+// subtasks under one story
 export const getStoryTasksController = async (req: Request, res: Response) => {
     try {
         const storyId = req.params.storyId;

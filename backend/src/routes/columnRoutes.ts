@@ -1,3 +1,4 @@
+// kanban columns (todo column, in progress, etc) — only project admin can edit structure
 import express from "express";
 import { create, list, rename, remove, reorder } from "../controllers/columnController";
 import { authenticate } from "../middlewares/authMiddleware";

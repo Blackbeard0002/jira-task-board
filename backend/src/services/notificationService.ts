@@ -1,5 +1,8 @@
 import prisma from "../prisma";
 
+// each notification row belongs to exactly one user (no "everyone" table spam)
+
+// helper if other code wants to notify (most task stuff inlines prisma tho)
 export const createNotification = async (
     userId: string,
     message: string
@@ -17,7 +20,7 @@ export const createNotification = async (
 export const getUserNotifications = async (userId: string) => {
 
     return prisma.notification.findMany({
-        where: { userId },
+        where: { userId }, // important: filter by user so u dont leak others msgs
         orderBy: {
             createdAt: "desc"
         }
@@ -25,6 +28,7 @@ export const getUserNotifications = async (userId: string) => {
 
 };
 
+// legacy helper — api uses markNotificationReadForUser instead (safer)
 export const markNotificationRead = async (notificationId: string) => {
 
     return prisma.notification.update({
@@ -36,6 +40,7 @@ export const markNotificationRead = async (notificationId: string) => {
 
 };
 
+// so u cant mark someone elses notifs read by guessing uuid
 export const markNotificationReadForUser = async (
     notificationId: string,
     userId: string

@@ -1,3 +1,4 @@
+// run with: npx prisma db seed  (creates the global admin account so someone can make projects)
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
 
@@ -15,6 +16,7 @@ const password =
 
 async function main() {
     const hashedPassword = await bcrypt.hash(password, 10);
+    // upsert = create if missing else update (nice for rerunning seed)
     await prisma.user.upsert({
         where: { email },
         create: {

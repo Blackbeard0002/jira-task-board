@@ -2,6 +2,8 @@ import bcrypt from "bcrypt";
 import prisma from "../prisma";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
+// signup / login logic — kept here so controllers stay thin
+
 export const registerUser = async (
     name: string,
     password: string,
@@ -21,6 +23,7 @@ export const registerUser = async (
             name: name,
             password: hashedPassword,
             email: email,
+            // everyone normal is USER, global admin is seeded separately (assignment thing)
             role: "USER",
         },
         select: {
@@ -51,6 +54,7 @@ export const loginUser = async (email: string, password: string) => {
         throw new Error("Invalid email or password");
     }
 
+    // short lived token in httpOnly cookie, longer refresh stored in db
     const accessToken = jwt.sign(
         {
             userId: user.id,
@@ -69,6 +73,7 @@ export const loginUser = async (email: string, password: string) => {
         { expiresIn: "7d" }
     );
 
+    // store refresh so we can revoke on logout
     await prisma.refreshToken.create({
         data: {
             token: refreshToken,
@@ -79,6 +84,7 @@ export const loginUser = async (email: string, password: string) => {
 };
 
 export const refreshAccessToken = async (refreshToken: string) => {
+    // if not in table someone logged out or token fake
     const storedToken = await prisma.refreshToken.findUnique({
         where: { token: refreshToken },
     });
@@ -111,6 +117,7 @@ export const logoutUser = async (refreshToken: string) => {
     });
 };
 
+// used by /auth/me — never return password hash!!
 export const getCurrentUser = async (userId: string) => {
     const user = await prisma.user.findUnique({
         where: { id: userId },

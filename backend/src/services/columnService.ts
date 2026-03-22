@@ -1,5 +1,7 @@
 import prisma from "../prisma";
 
+// crud for columns — delete blocked if tasks still inside (so we dont orphan stuff)
+
 export const createColumn = async (
     name: string,
     boardId: string,
@@ -19,9 +21,9 @@ export const createColumn = async (
 export const getColumns = async (boardId: string) => {
     return prisma.column.findMany({
         where: { boardId },
-        orderBy: { order: "asc" },
+        orderBy: { order: "asc" }, // 1,2,3... left to right on board
         include: {
-            tasks: true
+            tasks: true // handy for wip count on frontend
         }
     });
 };

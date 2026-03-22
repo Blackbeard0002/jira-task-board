@@ -1,3 +1,4 @@
+// columns under a board (wip limit optional when creating custom col)
 import { Request, Response } from "express";
 import { createColumn, getColumns, renameColumn, deleteColumn, reorderColumn } from "../services/columnService";
 

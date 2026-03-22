@@ -1,3 +1,4 @@
+// projects + members — only global ADMIN can *create* a project per our spec
 import { Request, Response } from "express";
 import {
     createProject,
@@ -30,6 +31,7 @@ export const create = async (req: Request, res: Response) => {
         const dbUser = await prisma.user.findUnique({
             where: { id: userId },
         });
+        // double check from db not just jwt (jwt could be old?? idk felt safer)
         if (dbUser?.role !== "ADMIN") {
             return res.status(403).json({
                 error: "Only Global Admin can create projects",
@@ -46,6 +48,7 @@ export const create = async (req: Request, res: Response) => {
 
 export const list = async (req: Request, res: Response) => {
     const user = req.user as AuthUser;
+    // regular ppl only see projects they joined, admin sees everything
     const projects = await getProjectsForUser(
         user.userId,
         user.role === GlobalRole.ADMIN
@@ -61,7 +64,7 @@ export const addProjectMember = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid projectId" });
         }
 
-        const { userId, role } = req.body;
+        const { userId, role } = req.body; // role = ADMIN | MEMBER | VIEWER on *project*
 
         const member = await addMember(projectId, userId, role);
 
@@ -91,7 +94,7 @@ export const update = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid projectId" });
         }
 
-        const { name } = req.body;
+        const { name } = req.body; // could extend later for description etc
 
         const project = await updateProject(projectId, { name });
 
@@ -113,7 +116,7 @@ export const archive = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid projectId" });
         }
 
-        const project = await archiveProject(projectId);
+        const project = await archiveProject(projectId); // flips archived boolean
 
         res.json(project);
     } catch (error: unknown) {
