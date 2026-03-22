@@ -1,8 +1,18 @@
 import { Request, Response } from "express";
-import { createProject, getProjects, addMember, getProjectMembers, updateProject, archiveProject } from "../services/projectService";
+import {
+    createProject,
+    getProjectsForUser,
+    addMember,
+    getProjectMembers,
+    updateProject,
+    archiveProject,
+} from "../services/projectService";
+import { GlobalRole } from "@prisma/client";
+import prisma from "../prisma";
 
 interface AuthUser {
     userId: string;
+    role: GlobalRole;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -12,12 +22,21 @@ function getErrorMessage(error: unknown): string {
 
 export const create = async (req: Request, res: Response) => {
     try {
-        const { name } = req.body;
+        const { name, description } = req.body;
 
         const user = req.user as AuthUser;
         const userId = user.userId;
 
-        const project = await createProject(name, userId);
+        const dbUser = await prisma.user.findUnique({
+            where: { id: userId },
+        });
+        if (dbUser?.role !== "ADMIN") {
+            return res.status(403).json({
+                error: "Only Global Admin can create projects",
+            });
+        }
+
+        const project = await createProject(name, userId, description);
 
         res.status(201).json(project);
     } catch (error: unknown) {
@@ -25,8 +44,12 @@ export const create = async (req: Request, res: Response) => {
     }
 };
 
-export const list = async (_req: Request, res: Response) => {
-    const projects = await getProjects();
+export const list = async (req: Request, res: Response) => {
+    const user = req.user as AuthUser;
+    const projects = await getProjectsForUser(
+        user.userId,
+        user.role === GlobalRole.ADMIN
+    );
     res.json(projects);
 };
 

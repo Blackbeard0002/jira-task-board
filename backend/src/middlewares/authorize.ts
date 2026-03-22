@@ -50,7 +50,11 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
                     select: { columnId: true },
                 });
 
-                if (task?.columnId) {
+                if (!task) {
+                    return res.status(404).json({ error: "Task not found" });
+                }
+
+                if (task.columnId) {
                     const column = await prisma.column.findUnique({
                         where: { id: task.columnId },
                         select: { boardId: true },
@@ -68,9 +72,9 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
             }
 
             // 4. From columnId (params)
-            if (!projectId && req.body?.columnId && !Array.isArray(req.params.columnId)) {
+            if (!projectId && req.params.columnId && !Array.isArray(req.params.columnId)) {
                 const column = await prisma.column.findUnique({
-                    where: { id: req.body.columnId },
+                    where: { id: req.params.columnId },
                     select: { boardId: true },
                 });
 
@@ -99,6 +103,12 @@ export const requireProjectRole = (allowedRoles: ProjectRole[]) => {
             //If still not found
             if (!projectId) {
                 return res.status(400).json({ error: "Project not found" });
+            }
+            const dbUser = await prisma.user.findUnique({
+                where: { id: userId },
+            });
+            if (dbUser?.role === "ADMIN") {
+                return next();
             }
 
             // Check membership

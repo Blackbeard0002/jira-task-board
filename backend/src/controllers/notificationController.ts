@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import {
     getUserNotifications,
-    markNotificationRead,
+    markNotificationReadForUser,
 } from "../services/notificationService";
 
 interface AuthUser {
@@ -34,10 +34,21 @@ export const markRead = async (req: Request, res: Response) => {
             return res.status(400).json({ error: "Invalid notificationId" });
         }
 
-        const notification = await markNotificationRead(notificationId);
+        const user = req.user as AuthUser;
+        const notification = await markNotificationReadForUser(
+            notificationId,
+            user.userId
+        );
 
         res.json(notification);
     } catch (error: unknown) {
-        res.status(400).json({ error: getErrorMessage(error) });
+        const msg = getErrorMessage(error);
+        if (msg === "Notification not found") {
+            return res.status(404).json({ error: msg });
+        }
+        if (msg === "Not allowed to modify this notification") {
+            return res.status(403).json({ error: msg });
+        }
+        res.status(400).json({ error: msg });
     }
 };

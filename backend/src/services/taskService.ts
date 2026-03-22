@@ -9,27 +9,52 @@ export const createTask = async (
     type: TaskType,
     priority: Priority,
     reporterId: string,
-    dueDate?: string
+    dueDate?: string,
+    parentTaskId?: string | null
 ) => {
-    const column = await prisma.column.findUnique({
-        where: { id: columnId },
-        include: { tasks: true },
-    });
+    if (parentTaskId) {
+        if (type === "STORY") {
+            throw new Error("Stories cannot have a parent task");
+        }
+        const parent = await prisma.task.findUnique({
+            where: { id: parentTaskId },
+        });
+        if (!parent) {
+            throw new Error("Parent task not found");
+        }
+        if (parent.type !== "STORY") {
+            throw new Error("parentTaskId must reference a story");
+        }
+    }
 
-    if (column?.wipLimit && column.tasks.length >= column.wipLimit) {
-        throw new Error("WIP limit reached for this column");
+    let finalColumnId: string | null = columnId;
+
+    if (type === "STORY") {
+        finalColumnId = null;
+    }
+
+    if (finalColumnId) {
+        const column = await prisma.column.findUnique({
+            where: { id: finalColumnId },
+            include: { tasks: true },
+        });
+
+        if (column?.wipLimit && column.tasks.length >= column.wipLimit) {
+            throw new Error("WIP limit reached for this column");
+        }
     }
 
     const task = await prisma.task.create({
         data: {
             title,
             description: description ?? null,
-            columnId,
+            columnId: finalColumnId,
             type,
             priority,
             reporterId,
             status: "To Do",
             dueDate: dueDate ? new Date(dueDate) : null,
+            parentTaskId: parentTaskId ?? null,
         },
     });
     await prisma.notification.create({
@@ -54,9 +79,32 @@ export const getColumnTasks = async (columnId: string) => {
 export const assignTask = async (taskId: string, assigneeId: string) => {
     const task = await prisma.task.findUnique({
         where: { id: taskId },
+        include: {
+            column: {
+                include: { board: true },
+            },
+        },
     });
 
     if (!task) throw new Error("Task not found");
+
+    if (!task.columnId || !task.column) {
+        throw new Error("Task must belong to a column to assign");
+    }
+
+    const projectId = task.column.board.projectId;
+    const membership = await prisma.projectMembership.findUnique({
+        where: {
+            userId_projectId: {
+                userId: assigneeId,
+                projectId,
+            },
+        },
+    });
+
+    if (!membership) {
+        throw new Error("Assignee must be a member of the task's project");
+    }
 
     const updatedTask = await prisma.task.update({
         where: { id: taskId },
@@ -128,6 +176,12 @@ export const moveTask = async (taskId: string, targetColumnId: string) => {
 
     if (!targetColumn) throw new Error("Target column not found");
 
+    if (task.type === "STORY") {
+        throw new Error("Stories cannot be moved manually");
+    }
+    if (!task.column) {
+        throw new Error("Task is not assigned to any column");
+    }
     const currentStatus = task.column.name;
     const nextStatus = targetColumn.name;
 
@@ -135,12 +189,11 @@ export const moveTask = async (taskId: string, targetColumnId: string) => {
         throw new Error(`Invalid transition: ${currentStatus} → ${nextStatus}`);
     }
 
-    if (task.type === "STORY") {
-        throw new Error("Stories cannot be moved manually");
-    }
-
     const count = await prisma.task.count({
-        where: { columnId: targetColumnId },
+        where: {
+            columnId: targetColumnId,
+            type: { not: "STORY" },
+        },
     });
 
     if (targetColumn.wipLimit && count >= targetColumn.wipLimit) {
@@ -249,6 +302,10 @@ export const getBoardTasks = async (boardId: string) => {
                 boardId: boardId,
             },
             closedAt: null,
+            parentTaskId: null,
+            type: {
+                not: "STORY",
+            },
         },
         include: {
             column: true,
@@ -257,14 +314,22 @@ export const getBoardTasks = async (boardId: string) => {
     });
 };
 
-// Get all stories in a board
-export const getStories = async (boardId: string) => {
+export const getStories = async (projectId: string) => {
     return prisma.task.findMany({
         where: {
             type: "STORY",
-            column: {
-                boardId,
+            childTasks: {
+                some: {
+                    column: {
+                        board: {
+                            projectId: projectId,
+                        },
+                    },
+                },
             },
+        },
+        include: {
+            childTasks: true,
         },
         orderBy: { createdAt: "asc" },
     });

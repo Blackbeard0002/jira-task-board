@@ -35,3 +35,25 @@ export const markNotificationRead = async (notificationId: string) => {
     });
 
 };
+
+export const markNotificationReadForUser = async (
+    notificationId: string,
+    userId: string
+) => {
+    const existing = await prisma.notification.findUnique({
+        where: { id: notificationId },
+    });
+
+    if (!existing) {
+        throw new Error("Notification not found");
+    }
+
+    if (existing.userId !== userId) {
+        throw new Error("Not allowed to modify this notification");
+    }
+
+    return prisma.notification.update({
+        where: { id: notificationId },
+        data: { read: true },
+    });
+};

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import prisma from "../prisma";
 import {
     createTask,
     getColumnTasks,
@@ -23,7 +24,8 @@ function getErrorMessage(error: unknown): string {
 
 export const create = async (req: Request, res: Response) => {
     try {
-        const { title, description, columnId, type, priority, dueDate } = req.body;
+        const { title, description, columnId, type, priority, dueDate, parentTaskId } =
+            req.body;
 
         if (!title || !columnId || !type || !priority) {
             return res.status(400).json({
@@ -40,7 +42,8 @@ export const create = async (req: Request, res: Response) => {
             type as TaskType,
             priority as Priority,
             user.userId,
-            dueDate
+            dueDate,
+            parentTaskId as string | undefined
         );
 
         res.status(201).json(task);
@@ -62,21 +65,25 @@ export const list = async (req: Request, res: Response) => {
 };
 
 export const assign = async (req: Request, res: Response) => {
-    const taskId = req.params.taskId;
+    try {
+        const taskId = req.params.taskId;
 
-    if (!taskId || Array.isArray(taskId)) {
-        return res.status(400).json({ error: "Invalid taskId" });
+        if (!taskId || Array.isArray(taskId)) {
+            return res.status(400).json({ error: "Invalid taskId" });
+        }
+
+        const { assigneeId } = req.body;
+
+        if (!assigneeId) {
+            return res.status(400).json({ error: "assigneeId required" });
+        }
+
+        const task = await assignTask(taskId, assigneeId);
+
+        res.json(task);
+    } catch (error: unknown) {
+        res.status(400).json({ error: getErrorMessage(error) });
     }
-
-    const { assigneeId } = req.body;
-
-    if (!assigneeId) {
-        return res.status(400).json({ error: "assigneeId required" });
-    }
-
-    const task = await assignTask(taskId, assigneeId);
-
-    res.json(task);
 };
 
 export const move = async (req: Request, res: Response) => {
@@ -90,6 +97,20 @@ export const move = async (req: Request, res: Response) => {
 
     if (!targetColumnId) {
         return res.status(400).json({ error: "targetColumnId required" });
+    }
+    const existingTask = await prisma.task.findUnique({
+        where: { id: taskId },
+        select: { type: true },
+    });
+
+    if (!existingTask) {
+        return res.status(404).json({ error: "Task not found" });
+    }
+
+    if (existingTask.type === "STORY") {
+        return res.status(400).json({
+            error: "Stories cannot be moved",
+        });
     }
 
     const task = await moveTask(taskId, targetColumnId);
@@ -155,13 +176,13 @@ export const getBoardTasksController = async (req: Request, res: Response) => {
 
 export const getStoriesController = async (req: Request, res: Response) => {
     try {
-        const boardId = req.params.boardId;
+        const projectId = req.params.projectId;
 
-        if (!boardId || Array.isArray(boardId)) {
-            return res.status(400).json({ error: "Invalid boardId" });
+        if (!projectId || Array.isArray(projectId)) {
+            return res.status(400).json({ error: "Invalid projectId" });
         }
 
-        const stories = await getStories(boardId);
+        const stories = await getStories(projectId);
 
         res.json(stories);
     } catch (error: unknown) {

@@ -132,8 +132,8 @@ model Task {
   resolvedAt DateTime?
   closedAt   DateTime?
 
-  columnId String
-  column   Column @relation(fields: [columnId], references: [id])
+  columnId String?
+  column   Column? @relation(fields: [columnId], references: [id])
 
   parentTaskId String?
   parentTask   Task?   @relation("TaskHierarchy", fields: [parentTaskId], references: [id])

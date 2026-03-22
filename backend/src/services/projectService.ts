@@ -33,6 +33,25 @@ export const getProjects = async () => {
     });
 };
 
+export const getProjectsForUser = async (
+    userId: string,
+    isGlobalAdmin: boolean
+) => {
+    if (isGlobalAdmin) {
+        return getProjects();
+    }
+    return prisma.project.findMany({
+        where: {
+            memberships: {
+                some: { userId },
+            },
+        },
+        include: {
+            memberships: true,
+        },
+    });
+};
+
 export const addMember = async (
     projectId: string,
     userId: string,

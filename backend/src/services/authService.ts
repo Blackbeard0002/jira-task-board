@@ -18,8 +18,19 @@ export const registerUser = async (
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
         data: {
-            name: name, password: hashedPassword, email: email,
-        }
+            name: name,
+            password: hashedPassword,
+            email: email,
+            role: "USER",
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            avatarUrl: true,
+            createdAt: true,
+        },
     });
     return user;
 };
@@ -35,7 +46,7 @@ export const loginUser = async (email: string, password: string) => {
         throw new Error("Invalid email or password");
     }
 
-    const passMatch = bcrypt.compare(password, user.password);
+    const passMatch = await bcrypt.compare(password, user.password);
     if (!passMatch) {
         throw new Error("Invalid email or password");
     }
