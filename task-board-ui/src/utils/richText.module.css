@@ -1,0 +1,8 @@
+/* classes used by richTextParser.tsx */
+.richTextContainer { font-size: 0.9rem; line-height: 1.5; color: #374151; }
+.paragraph { margin-bottom: 8px; }
+.listItem { margin-left: 20px; margin-bottom: 4px; list-style-type: disc; }
+.inlineCode { background-color: #f3f4f6; padding: 2px 4px; border-radius: 3px; font-family: monospace; font-size: 0.85rem; color: #ef4444; }
+.link { color: #3b82f6; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.mention { background-color: #dbeafe; color: #1d4ed8; padding: 0px 4px; border-radius: 4px; font-weight: 500; }

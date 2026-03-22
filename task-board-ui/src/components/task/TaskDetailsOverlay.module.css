@@ -1,0 +1,26 @@
+/* modal overlay + comment thread */
+.backdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; box-sizing: border-box; }
+.modalContent { background-color: white; width: 100%; max-width: 600px; max-height: 90vh; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: flex; flex-direction: column; overflow: hidden; }
+.modalHeader { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 10px; }
+.typeBadge { background-color: #e5e7eb; color: #374151; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; text-transform: uppercase; font-weight: 600; margin-right: 8px; }
+.priorityBadge { color: #6b7280; font-size: 0.8rem; }
+.closeBtn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af; }
+.closeBtn:hover { color: #111827; }
+.taskTitle { margin: 0; padding: 0 20px; font-size: 1.4rem; color: #111827; }
+.parentLink { margin: 8px 20px 0; font-size: 0.85rem; color: #3b82f6; font-style: italic; }
+.divider { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
+.commentsSection { padding: 0 20px 20px; display: flex; flex-direction: column; overflow-y: auto; flex: 1; }
+.commentsSection h3 { font-size: 1rem; color: #374151; margin-bottom: 12px; }
+.loadingText, .emptyText { color: #9ca3af; font-size: 0.9rem; font-style: italic; }
+.commentThread { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+.commentBubble { background-color: #f9fafb; padding: 12px; border-radius: 6px; border: 1px solid #f3f4f6; }
+.commentMeta { margin-bottom: 6px; font-size: 0.85rem; display: flex; justify-content: space-between; }
+.time { color: #9ca3af; }
+.commentBody { font-size: 0.95rem; color: #374151; }
+.commentForm { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+.commentInput { width: 100%; border: 1px solid #d1d5db; border-radius: 4px; padding: 10px; font-size: 0.9rem; font-family: inherit; resize: vertical; outline: none; box-sizing: border-box; }
+.commentInput:focus { border-color: #3b82f6; }
+.postBtn { align-self: flex-end; background-color: #3b82f6; color: white; border: none; border-radius: 4px; padding: 8px 16px; cursor: pointer; font-weight: 500; transition: background-color 0.2s; }
+.postBtn:hover:not(:disabled) { background-color: #2563eb; }
+.postBtn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+.readOnlyNotice { border-top: 1px solid #e5e7eb; padding-top: 16px; text-align: center; color: #9ca3af; font-size: 0.9rem; font-style: italic; }

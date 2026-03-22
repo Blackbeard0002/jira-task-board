@@ -1,0 +1,3 @@
+/* board page layout: story block then horizontal column scroller */
+.boardWrapper { display: flex; flex-direction: column; gap: 30px; }
+.columnStrip { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; }
