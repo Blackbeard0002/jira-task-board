@@ -1,18 +1,38 @@
 import { Request, Response } from "express";
 import { createBoard, getBoards } from "../services/boardService";
 
+function getErrorMessage(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    return "Unknown error";
+}
+
 export const create = async (req: Request, res: Response) => {
-    const { name, projectId } = req.body;
+    try {
+        const { name, projectId } = req.body;
 
-    const board = await createBoard(name, projectId);
+        if (!name || !projectId) {
+            return res.status(400).json({ error: "name and projectId required" });
+        }
 
-    res.status(201).json(board);
+        const board = await createBoard(name, projectId);
+
+        res.status(201).json(board);
+    } catch (error: unknown) {
+        res.status(400).json({ error: getErrorMessage(error) });
+    }
 };
 
 export const list = async (req: Request, res: Response) => {
-    const projectId = req.params.projectId as string;
+    try {
+        const projectId = req.params.projectId as string;
 
-    const boards = await getBoards(projectId);
+        if (!projectId) {
+            return res.status(400).json({ error: "ProjectId required" });
+        }
 
-    res.json(boards);
+        const boards = await getBoards(projectId);
+        res.json(boards);
+    } catch (error: unknown) {
+        res.status(400).json({ error: getErrorMessage(error) });
+    }
 };

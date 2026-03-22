@@ -1,8 +1,5 @@
 import express from "express";
-import {
-    getNotifications,
-    markRead
-} from "../controllers/notificationController";
+import { getNotifications, markRead } from "../controllers/notificationController";
 import { authenticate } from "../middlewares/authMiddleware";
 
 const router = express.Router();

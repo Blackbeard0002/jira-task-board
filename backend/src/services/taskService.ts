@@ -46,7 +46,7 @@ export const createTask = async (
 
 export const getColumnTasks = async (columnId: string) => {
     return prisma.task.findMany({
-        where: { columnId },
+        where: { columnId, closedAt: null },
         orderBy: { createdAt: "asc" },
     });
 };
@@ -89,6 +89,31 @@ const WORKFLOW: Record<string, string[]> = {
     "Done": [],
 };
 
+const updateStoryStatus = async (storyId: string) => {
+    const childTasks = await prisma.task.findMany({
+        where: { parentTaskId: storyId },
+    });
+
+    if (childTasks.length === 0) return;
+
+    const statuses = childTasks.map((t) => t.status);
+
+    let newStatus = "To Do";
+
+    if (statuses.every((s) => s === "Done")) {
+        newStatus = "Done";
+    } else if (statuses.some((s) => s === "In Progress" || s === "Review")) {
+        newStatus = "In Progress";
+    }
+
+    await prisma.task.update({
+        where: { id: storyId },
+        data: {
+            status: newStatus,
+        },
+    });
+};
+
 export const moveTask = async (taskId: string, targetColumnId: string) => {
     const task = await prisma.task.findUnique({
         where: { id: taskId },
@@ -127,8 +152,12 @@ export const moveTask = async (taskId: string, targetColumnId: string) => {
         data: {
             columnId: targetColumnId,
             status: nextStatus,
+            resolvedAt: nextStatus === "Done" ? new Date() : task.resolvedAt,
         },
     });
+    if (task.parentTaskId) {
+        await updateStoryStatus(task.parentTaskId);
+    }
 
     await prisma.auditLog.create({
         data: {
@@ -174,6 +203,8 @@ export const updateTask = async (
         data: {
             taskId,
             action: "TASK_UPDATED",
+            oldValue: JSON.stringify(task),
+            newValue: JSON.stringify(updatedTask)
         },
     });
     await prisma.notification.create({
@@ -193,24 +224,58 @@ export const deleteTask = async (taskId: string) => {
 
     if (!task) throw new Error("Task not found");
 
-    await prisma.task.delete({
+    const updatedTask = await prisma.task.update({
         where: { id: taskId },
+        data: {
+            closedAt: new Date(),
+        },
     });
 
     await prisma.auditLog.create({
         data: {
             taskId,
-            action: "TASK_DELETED",
+            action: "TASK_CLOSED",
+            oldValue: JSON.stringify(task)
         },
     });
-    if (task.assigneeId) {
-        await prisma.notification.create({
-            data: {
-                userId: task.assigneeId,
-                message: "Task deleted",
-            },
-        });
-    }
 
-    return { message: "Task deleted successfully" };
+    return updatedTask;
+};
+
+export const getBoardTasks = async (boardId: string) => {
+    return prisma.task.findMany({
+        where: {
+            column: {
+                boardId: boardId,
+            },
+            closedAt: null,
+        },
+        include: {
+            column: true,
+        },
+        orderBy: { createdAt: "asc" }
+    });
+};
+
+// Get all stories in a board
+export const getStories = async (boardId: string) => {
+    return prisma.task.findMany({
+        where: {
+            type: "STORY",
+            column: {
+                boardId,
+            },
+        },
+        orderBy: { createdAt: "asc" },
+    });
+};
+
+// Get children of a story
+export const getStoryTasks = async (storyId: string) => {
+    return prisma.task.findMany({
+        where: {
+            parentTaskId: storyId,
+        },
+        orderBy: { createdAt: "asc" },
+    });
 };

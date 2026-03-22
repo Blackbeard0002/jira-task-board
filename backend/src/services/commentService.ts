@@ -13,6 +13,28 @@ export const createComment = async (
             content
         }
     });
+    const mentions = content.match(/@(\w+)/g);
+
+    if (mentions) {
+        for (const mention of mentions) {
+            const username = mention.substring(1);
+
+            const user = await prisma.user.findFirst({
+                where: {
+                    name: username,
+                },
+            });
+
+            if (user && user.id != userId) {
+                await prisma.notification.create({
+                    data: {
+                        userId: user.id,
+                        message: "You were mentioned in a comment",
+                    },
+                });
+            }
+        }
+    }
 
     const task = await prisma.task.findUnique({
         where: { id: taskId },
@@ -65,17 +87,17 @@ export const updateComment = async (
     if (comment.userId !== userId) {
         throw new Error("Unauthorized");
     }
-
-    const updated = await prisma.comment.update({
-        where: { id: commentId },
-        data: { content },
-    });
-
     await prisma.auditLog.create({
         data: {
             taskId: comment.taskId,
             action: "COMMENT_UPDATED",
+            oldValue: comment.content,
+            newValue: content
         },
+    });
+    const updated = await prisma.comment.update({
+        where: { id: commentId },
+        data: { content },
     });
 
     return updated;
@@ -104,6 +126,7 @@ export const deleteComment = async (
         data: {
             taskId: comment.taskId,
             action: "COMMENT_DELETED",
+            oldValue: comment.content
         },
     });
 

@@ -1,9 +1,12 @@
-import { JwtPayload } from "jsonwebtoken";
+import { GlobalRole } from "@prisma/client";
 
 declare global {
     namespace Express {
         interface Request {
-            user?: string | JwtPayload;
+            user?: {
+                userId: string;
+                role: GlobalRole;
+            };
         }
     }
 }

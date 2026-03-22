@@ -41,13 +41,19 @@ export const loginUser = async (email: string, password: string) => {
     }
 
     const accessToken = jwt.sign(
-        { userId: user.id },
+        {
+            userId: user.id,
+            role: user.role
+        },
         process.env.JWT_SECRET as string,
-        { expiresIn: "15m" }
+        { expiresIn: "1h" }
     );
 
     const refreshToken = jwt.sign(
-        { userId: user.id },
+        {
+            userId: user.id,
+            role: user.role
+        },
         process.env.JWT_REFRESH_SECRET as string,
         { expiresIn: "7d" }
     );
@@ -92,4 +98,21 @@ export const logoutUser = async (refreshToken: string) => {
     await prisma.refreshToken.deleteMany({
         where: { token: refreshToken },
     });
+};
+
+export const getCurrentUser = async (userId: string) => {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            avatarUrl: true,
+        },
+    });
+
+    if (!user) throw new Error("User not found");
+
+    return user;
 };

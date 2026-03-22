@@ -6,18 +6,23 @@ export const createProject = async (
     userId: string,
     description?: string
 ) => {
-    return prisma.project.create({
+    const project = await prisma.project.create({
         data: {
             name,
-            description: description ?? null, // ✅ FIX
+            description: description ?? null,
             memberships: {
                 create: {
                     userId,
-                    role: "ADMIN",
+                    role: ProjectRole.ADMIN,
                 },
             },
         },
+        include: {
+            memberships: true,
+        },
     });
+
+    return project;
 };
 
 export const getProjects = async () => {

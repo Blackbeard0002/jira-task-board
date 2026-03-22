@@ -4,6 +4,7 @@ import {
     loginUser,
     refreshAccessToken,
     logoutUser,
+    getCurrentUser
 } from "../services/authService";
 
 function getErrorMessage(error: unknown): string {
@@ -30,14 +31,22 @@ export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
 
-        const result = await loginUser(email, password);
+        const { accessToken, refreshToken } = await loginUser(email, password);
 
-        res.status(200).json({
+        res.cookie("accessToken", accessToken, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+        });
+
+        res.json({
             message: "Login Successful",
-            ...result,
+            refreshToken,
         });
     } catch (error: unknown) {
-        res.status(400).json({ error: getErrorMessage(error) });
+        res.status(400).json({
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
     }
 };
 
@@ -72,5 +81,23 @@ export const logout = async (req: Request, res: Response) => {
         });
     } catch (error: unknown) {
         res.status(400).json({ error: getErrorMessage(error) });
+    }
+};
+
+interface AuthUser {
+    userId: string;
+}
+
+export const me = async (req: Request, res: Response) => {
+    try {
+        const user = req.user as AuthUser;
+
+        const currentUser = await getCurrentUser(user.userId);
+
+        res.json(currentUser);
+    } catch (error: unknown) {
+        res.status(400).json({
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
     }
 };

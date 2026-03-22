@@ -6,6 +6,9 @@ import {
     moveTask,
     deleteTask,
     updateTask,
+    getBoardTasks,
+    getStories,
+    getStoryTasks
 } from "../services/taskService";
 import { Priority, TaskType } from "@prisma/client";
 
@@ -129,5 +132,59 @@ export const remove = async (req: Request, res: Response) => {
         res.json(result);
     } catch (error: unknown) {
         res.status(400).json({ error: getErrorMessage(error) });
+    }
+};
+
+export const getBoardTasksController = async (req: Request, res: Response) => {
+    try {
+        const boardId = req.params.boardId;
+
+        if (!boardId || Array.isArray(boardId)) {
+            return res.status(400).json({ error: "Invalid boardId" });
+        }
+
+        const tasks = await getBoardTasks(boardId);
+
+        res.json(tasks);
+    } catch (error: unknown) {
+        res.status(400).json({
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
+export const getStoriesController = async (req: Request, res: Response) => {
+    try {
+        const boardId = req.params.boardId;
+
+        if (!boardId || Array.isArray(boardId)) {
+            return res.status(400).json({ error: "Invalid boardId" });
+        }
+
+        const stories = await getStories(boardId);
+
+        res.json(stories);
+    } catch (error: unknown) {
+        res.status(400).json({
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
+export const getStoryTasksController = async (req: Request, res: Response) => {
+    try {
+        const storyId = req.params.storyId;
+
+        if (!storyId || Array.isArray(storyId)) {
+            return res.status(400).json({ error: "Invalid storyId" });
+        }
+
+        const tasks = await getStoryTasks(storyId);
+
+        res.json(tasks);
+    } catch (error: unknown) {
+        res.status(400).json({
+            error: error instanceof Error ? error.message : "Unknown error",
+        });
     }
 };

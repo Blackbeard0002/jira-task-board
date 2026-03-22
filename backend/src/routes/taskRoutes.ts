@@ -1,5 +1,5 @@
 import express from "express";
-import { create, list, assign, move, update, remove } from "../controllers/taskController";
+import { create, list, assign, move, update, remove, getBoardTasksController } from "../controllers/taskController";
 import { authenticate } from "../middlewares/authMiddleware";
 import { requireProjectRole } from "../middlewares/authorize";
 
@@ -14,5 +14,6 @@ router.patch("/:taskId/assign", authenticate, assign);
 router.put("/:taskId/move", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), move);
 router.put("/:taskId", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), update);
 router.delete("/:taskId", authenticate, requireProjectRole(["ADMIN"]), remove);
+router.get("/:boardId/tasks", authenticate, requireProjectRole(["ADMIN", "MEMBER", "VIEWER"]), getBoardTasksController);
 
 export default router;

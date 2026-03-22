@@ -19,7 +19,7 @@ export const getTaskHistory = async (taskId: string) => {
     return prisma.auditLog.findMany({
         where: { taskId },
         orderBy: {
-            createdAt: "asc"
+            createdAt: "desc"
         }
     });
 
