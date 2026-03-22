@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTaskBoard } from "../../context/BoardStateContext";
-import { api, activeSession, mockProjectMembers } from "../../services/api";
+import { activeSession, mockProjectMembers } from "../../services/api"; // Keeping for UI dropdown until Members API is integrated
+import { requestCall } from "../../utils/request";
 import { type Task, type Column } from "../../types";
 import styles from "./TaskCreator.module.css";
 
@@ -30,23 +31,28 @@ export default function TaskCreator({ column, projectId, onClose }: Props) {
     if (title.trim()) {
       setIsSubmitting(true);
 
-      const newTask: Task = {
-        id: crypto.randomUUID(),
-        boardId: column.boardId, 
-        title: title.trim(),
-        columnId: column.id,
-        type: type,
-        priority: priority,
-        assigneeId: assigneeId || activeSession.user.id,
-        parentTaskId: (type !== "story" && parentId) ? parentId : undefined
-      };
-
       try {
-        console.log("saving task to db...", newTask);
-        await api.insertNewTask(newTask);
+        console.log("saving task to db...");
         
-        // Dispatch AFTER success
-        boardDispatch({ type: "ADD_TASK", payload: newTask });
+        //the database generates the ID!
+        const res = await requestCall("/tasks", {
+          method: "POST",
+          body: JSON.stringify({
+            title: title.trim(),
+            columnId: column.id,
+            type: type,
+            priority: priority,
+            // If no assignee is selected, send undefined or use active session
+            assigneeId: assigneeId || activeSession.user.id,
+            parentTaskId: (type !== "story" && parentId) ? parentId : undefined
+          })
+        });
+
+        // The backend should return the newly created task (with its real DB ID)
+        const createdTask = await res.json();
+        
+        // Dispatch AFTER success, using the real task from the database
+        boardDispatch({ type: "ADD_TASK", payload: createdTask });
         
         setTitle("");
         setType("task");
@@ -54,8 +60,9 @@ export default function TaskCreator({ column, projectId, onClose }: Props) {
         setParentId("");
         setAssigneeId("");
         onClose(); 
-      } catch (err) {
-        alert("Could not save task");
+      } catch (err: any) {
+        // If it fails (e.g. 400 Bad Input), show the backend's exact error
+        alert(err.message || "Could not save task");
         console.log(err);
       } finally {
         setIsSubmitting(false);

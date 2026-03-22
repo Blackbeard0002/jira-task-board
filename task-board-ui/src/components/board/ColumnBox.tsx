@@ -1,7 +1,8 @@
 // one kanban column — native drag/drop target; wip limit blocks drop (assignment says invalid moves blocked)
 import { useState } from "react";
 import { useTaskBoard } from "../../context/BoardStateContext";
-import { api , activeSession} from "../../services/api";
+import { activeSession } from "../../services/api";
+import { requestCall } from "../../utils/request"; 
 import { type Column, type Task } from "../../types";
 import TaskItem from "../task/TaskItem";
 import TaskCreator from "../task/TaskCreator";
@@ -13,13 +14,14 @@ interface Props {
   projectId: string;
   onTaskClick?: (task: Task) => void;
 }
+
 export default function ColumnBox({ column, tasks, projectId, onTaskClick }: Props) {
   // need boardState too because we have to remember old column if api fails
   const { boardState, boardDispatch } = useTaskBoard();
   const [isDragOver, setIsDragOver] = useState(false);
   const [isCreating, setIsCreating] = useState(false); //toggle for creator form
 
-  // Viewers can't create tasks
+  // Viewers can't create tasks 
   const canCreateTask = activeSession.role !== "PROJECT_VIEWER";
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -42,7 +44,7 @@ export default function ColumnBox({ column, tasks, projectId, onTaskClick }: Pro
     const isAlreadyHere = tasks.some(t => t.id === taskId);
     if (isAlreadyHere) return;
 
-    //enforcing WIP limits
+    // enforcing WIP limits (Local check before hitting backend)
     if (column.wipLimit && tasks.length >= column.wipLimit) {
       alert(`Cannot move: "${column.name}" has reached its WIP limit of ${column.wipLimit}.`);
       return;
@@ -56,9 +58,16 @@ export default function ColumnBox({ column, tasks, projectId, onTaskClick }: Pro
     boardDispatch({ type: "SHIFT_TASK", payload: { taskId, targetColumnId: column.id } });
 
     try {
-      await api.updateTaskColumn(taskId, column.id);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Invalid transition";
+      //Real PUT request to move the task
+      await requestCall(`/tasks/${taskId}/move`, {
+        method: "PUT",
+        body: JSON.stringify({ targetColumnId: column.id })
+      });
+      
+    } catch (err: any) {
+      console.log("Move failed:", err);
+      // Catch specific backend errors (e.g. 400 "Invalid transition")
+      const errorMessage = err.message || "Invalid transition";
       alert(errorMessage);
       
       // rollback this card if server rejects transition

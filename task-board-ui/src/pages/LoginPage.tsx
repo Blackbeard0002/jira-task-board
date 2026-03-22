@@ -1,5 +1,6 @@
 // login form - hits /auth/login, backend sets httpOnly cookie
 import { useState } from "react";
+import { requestCall } from "../utils/request"; // NEW IMPORT: using our custom request wrapper
 import styles from "./SimplePages.module.css"; // same css module as project list pages
 
 interface Props {
@@ -18,21 +19,19 @@ export default function LoginPage({ onLoginSuccess }: Props) {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/auth/login", {
+      // STEP 1: Real backend login using our helper
+      // requestCall automatically adds credentials: "include" and Content-Type headers
+      await requestCall("/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }), // server needs json body to set session cookie
-        credentials: "include",
       });
 
-      if (res.ok) {
-        onLoginSuccess();
-      } else {
-        //  error message
-        alert("Login failed");
-      }
-    } catch (err) {
-      alert("Something went wrong");
+      // If we reach here, res.ok was true (handled by requestCall throwing on !res.ok)
+      onLoginSuccess();
+    } catch (err: any) {
+      // Simple alert with backend message
+      // error message fallback
+      alert(err.message || "Login failed");
     } finally {
       setIsSubmitting(false);
     }
