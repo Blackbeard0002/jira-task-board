@@ -1,0 +1,11 @@
+/* single column card + drag highlight */
+.columnBox { width: 300px; flex-shrink: 0; background-color: #f9fafb; border-radius: 6px; padding: 16px; transition: background-color 0.2s; min-height: 200px; }
+.dragActive { background-color: #f3f4f6; }
+.columnHeader { margin-bottom: 16px; }
+.title { font-size: 0.95rem; font-weight: 600; color: #374151; }
+.taskCount { color: #9ca3af; font-weight: normal; margin-left: 4px; }
+.taskList { display: flex; flex-direction: column; gap: 10px; min-height: 100px; }
+.emptyState { font-size: 0.85rem; color: #9ca3af; text-align: center; margin-top: 20px; font-style: italic; }
+.creatorWrapper { margin-top: 12px; }
+.addBtn { width: 100%; text-align: left; background: none; border: none; color: #6b7280; font-size: 0.9rem; padding: 6px 4px; cursor: pointer; transition: color 0.2s, background-color 0.2s; }
+.addBtn:hover { color: #374151; background-color: rgba(0,0,0,0.05); border-radius: 4px; }

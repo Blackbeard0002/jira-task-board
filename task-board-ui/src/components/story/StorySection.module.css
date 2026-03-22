@@ -1,0 +1,8 @@
+/* story list above columns */
+.storyContainer { border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; }
+.title { font-size: 0.85rem; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; letter-spacing: 0.5px; }
+.list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; color: #1f2937; }
+.bullet { width: 6px; height: 6px; background-color: #3b82f6; border-radius: 50%; }
+.childMeta { font-size: 0.75rem; color: #9ca3af; margin-left: 6px; }
+.statusBadge { font-size: 0.75rem; font-weight: bold; color: #f59e0b; margin-left: 8px; }
