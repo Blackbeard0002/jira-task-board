@@ -1,10 +1,5 @@
 import { Request, Response } from "express";
-import {
-    createProject,
-    getProjects,
-    addMember,
-    getProjectMembers,
-} from "../services/projectService";
+import { createProject, getProjects, addMember, getProjectMembers, updateProject, archiveProject } from "../services/projectService";
 
 interface AuthUser {
     userId: string;
@@ -63,4 +58,46 @@ export const listMembers = async (req: Request, res: Response) => {
     const members = await getProjectMembers(projectId);
 
     res.json(members);
+};
+
+export const update = async (req: Request, res: Response) => {
+    try {
+        const projectId = req.params.projectId;
+
+        if (!projectId || Array.isArray(projectId)) {
+            return res.status(400).json({ error: "Invalid projectId" });
+        }
+
+        const { name } = req.body;
+
+        const project = await updateProject(projectId, { name });
+
+        res.json(project);
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            res.status(400).json({ error: error.message });
+        } else {
+            res.status(400).json({ error: "Unknown error" });
+        }
+    }
+};
+
+export const archive = async (req: Request, res: Response) => {
+    try {
+        const projectId = req.params.projectId;
+
+        if (!projectId || Array.isArray(projectId)) {
+            return res.status(400).json({ error: "Invalid projectId" });
+        }
+
+        const project = await archiveProject(projectId);
+
+        res.json(project);
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            res.status(400).json({ error: error.message });
+        } else {
+            res.status(400).json({ error: "Unknown error" });
+        }
+    }
 };

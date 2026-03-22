@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createComment, getTaskComments } from "../services/commentService";
+import { createComment, getTaskComments, deleteComment, updateComment } from "../services/commentService";
 
 interface AuthUser {
     userId: string;
@@ -39,4 +39,58 @@ export const list = async (req: Request, res: Response) => {
     const comments = await getTaskComments(taskId);
 
     res.json(comments);
+};
+
+interface AuthUser {
+    userId: string;
+}
+
+export const update = async (req: Request, res: Response) => {
+    try {
+        const commentId = req.params.commentId;
+
+        if (!commentId || Array.isArray(commentId)) {
+            return res.status(400).json({ error: "Invalid commentId" });
+        }
+
+        const { content } = req.body;
+
+        if (!content) {
+            return res.status(400).json({ error: "Content required" });
+        }
+
+        const user = req.user as AuthUser;
+
+        const updated = await updateComment(commentId, content, user.userId);
+
+        res.json(updated);
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            res.status(400).json({ error: error.message });
+        } else {
+            res.status(400).json({ error: "Unknown error" });
+        }
+    }
+};
+
+export const remove = async (req: Request, res: Response) => {
+    try {
+        const commentId = req.params.commentId;
+
+        if (!commentId || Array.isArray(commentId)) {
+            return res.status(400).json({ error: "Invalid commentId" });
+        }
+
+        const user = req.user as AuthUser;
+
+        const result = await deleteComment(commentId, user.userId);
+
+        res.json(result);
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            res.status(400).json({ error: error.message });
+        } else {
+            res.status(400).json({ error: "Unknown error" });
+        }
+    }
 };

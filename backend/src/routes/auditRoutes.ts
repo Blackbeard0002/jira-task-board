@@ -1,6 +1,6 @@
 import express from "express";
 import { history } from "../controllers/auditController";
-import { authenticate } from "../authMiddleware";
+import { authenticate } from "../middlewares/authMiddleware";
 
 const router = express.Router();
 

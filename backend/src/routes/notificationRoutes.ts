@@ -3,7 +3,7 @@ import {
     getNotifications,
     markRead
 } from "../controllers/notificationController";
-import { authenticate } from "../authMiddleware";
+import { authenticate } from "../middlewares/authMiddleware";
 
 const router = express.Router();
 

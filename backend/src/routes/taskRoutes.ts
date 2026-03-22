@@ -1,20 +1,18 @@
 import express from "express";
-import {
-    create,
-    list,
-    assign,
-    move
-} from "../controllers/taskController";
-import { authenticate } from "../authMiddleware";
+import { create, list, assign, move, update, remove } from "../controllers/taskController";
+import { authenticate } from "../middlewares/authMiddleware";
+import { requireProjectRole } from "../middlewares/authorize";
 
 const router = express.Router();
 
-router.post("/", authenticate, create);
+router.post("/", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), create);
 
 router.get("/column/:columnId", authenticate, list);
 
 router.patch("/:taskId/assign", authenticate, assign);
 
-router.patch("/:taskId/move", authenticate, move);
+router.put("/:taskId/move", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), move);
+router.put("/:taskId", authenticate, requireProjectRole(["ADMIN", "MEMBER"]), update);
+router.delete("/:taskId", authenticate, requireProjectRole(["ADMIN"]), remove);
 
 export default router;

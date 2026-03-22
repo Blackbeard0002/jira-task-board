@@ -33,6 +33,7 @@ model User {
   tasks         Task[]
   comments      Comment[]
   notifications Notification[]
+  reportedTasks Task[]         @relation("Reporter")
 }
 
 model RefreshToken {
@@ -58,7 +59,9 @@ model Project {
   memberships ProjectMembership[]
   boards      Board[]
 
-  createdAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  description String?
+  updatedAt   DateTime @updatedAt
 }
 
 model ProjectMembership {
@@ -98,6 +101,13 @@ model Column {
   tasks Task[]
 }
 
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
 enum TaskType {
   STORY
   TASK
@@ -110,10 +120,15 @@ model Task {
   description String?
   type        TaskType
   status      String
-  priority    Int
+  priority    Priority
+
+  reporterId String
+  reporter   User   @relation("Reporter", fields: [reporterId], references: [id])
 
   assigneeId String?
   assignee   User?   @relation(fields: [assigneeId], references: [id])
+
+  dueDate DateTime?
 
   columnId String
   column   Column @relation(fields: [columnId], references: [id])
@@ -133,6 +148,9 @@ model AuditLog {
   taskId    String
   task      Task     @relation(fields: [taskId], references: [id])
   createdAt DateTime @default(now())
+
+  oldValue String?
+  newValue String?
 }
 
 model Comment {

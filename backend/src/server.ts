@@ -1,6 +1,6 @@
 import express from "express";
 import authRoutes from "./routes/authRoutes";
-import { authenticate } from "./authMiddleware";
+import { authenticate } from "./middlewares/authMiddleware";
 import projectRoutes from "./routes/projectRoutes";
 import columnRoutes from "./routes/columnRoutes";
 import taskRoutes from "./routes/taskRoutes";
